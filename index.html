@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f5f6f2">
+  <meta name="theme-color" content="#0a1028">
   <meta name="description" content="タップで切り替える、集中のためのストップウォッチ。個別の時間と合計時間を、ひとつの画面で。">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -12,36 +12,45 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="preload" href="./manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
   <div class="app-shell">
     <header class="header">
-      <a class="brand" href="./" aria-label="Switch Time ホーム"><span class="brand-icon" aria-hidden="true"><i></i><i></i></span><span>switch<span class="brand-light">time</span></span></a>
-      <nav class="tabs" aria-label="画面"><button class="tab selected" id="timer-tab" aria-current="page">タイマー</button><button class="tab" id="presets-tab">プリセット</button></nav>
-      <button class="icon-button help-button" id="help" aria-label="使い方とホーム画面への追加">?</button>
+      <a class="brand" href="./" aria-label="Switch Time ホーム"><svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 40 40"><g transform="rotate(28 20 20)"><rect x="7" y="5" width="11" height="30" rx="5.5" fill="#b3a3ff"/><rect x="22" y="5" width="11" height="30" rx="5.5" fill="#72edda"/></g></svg><span>Switch<span>Time</span></span></a>
+      <nav class="tabs" aria-label="画面">
+        <button class="tab selected" id="timer-tab" aria-current="page"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 4V2m6 6 2-2m-8 4v4l3 2"/></svg>タイマー</button>
+        <button class="tab" id="presets-tab"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>プリセット</button>
+      </nav>
+      <div class="utilities">
+        <button id="wake" aria-pressed="false" aria-label="画面を保持" title="画面を保持"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span>画面を保持</span><i></i></button>
+        <button class="icon-button" id="help" aria-label="使い方とホーム画面への追加"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.6 2.5Q12 12.5 12 14m0 3v.1"/></svg></button>
+      </div>
     </header>
     <main>
       <section id="timer-view" aria-label="タイマー">
         <section class="total-panel" aria-label="合計時間">
           <div class="total-top"><h1>合計時間</h1><span id="status"><i></i><span>開始待ち</span></span></div>
           <div class="total-time" id="total-time"><span class="digits"></span><span class="fraction"></span></div>
+          <div class="scale" aria-hidden="true"><i></i></div>
           <div class="controls"><button id="pause"></button><button id="reset"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg>リセット</button></div>
         </section>
+        <div class="workspace">
         <div class="tools"><h2 id="session-title"></h2><button id="edit"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg>編集</button><button id="save-preset" aria-label="プリセットに保存"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1zM9 9h6m-3-3v6"/></svg>保存</button></div>
         <div id="timer-grid" aria-label="フォーカスタイマー"></div>
         <section id="speech-panel" aria-label="経過時間の読み上げ">
-          <div class="speech-row"><button id="speech-settings" aria-label="読み上げの設定"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22M4.9 4.9l2.5 2.5M16.6 16.6l2.5 2.5M4.9 19.1l2.5-2.5M16.6 7.4l2.5-2.5"/></svg>読み上げ <span id="speech-summary"></span></button>
+          <div class="speech-row"><button id="speech-settings" aria-label="読み上げの設定"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M2 10v4m4-8v12m4-16v20m4-15v10m4-12v14m4-9v4"/></svg><span>読み上げ</span><span id="speech-summary"></span><svg class="gear" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22M4.9 4.9l2.5 2.5M16.6 16.6l2.5 2.5M4.9 19.1l2.5-2.5M16.6 7.4l2.5-2.5"/></svg></button>
           <span id="speech-time"></span><button id="speech-start">開始</button><button id="speech-stop">停止</button><button id="speech-reset" aria-label="読み上げをリセット"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button></div>
           <div class="speech-info"><span id="speech-caption"></span><button id="speech-unlock" hidden>音声を再開</button></div>
         </section>
-        <div class="session-footer"><button id="wake" aria-pressed="false"><span class="wake-indicator"></span>画面を保持</button></div>
+        </div>
       </section>
-      <section id="presets-view" hidden aria-labelledby="presets-title"><div class="intro"><div><h1 id="presets-title">プリセット</h1></div><button id="new-preset" class="pause-button">＋ 新しく作る</button></div><div class="section-title"><h2>保存したプリセット</h2><span>この端末に保存</span></div><div id="saved-presets" class="preset-grid"></div><div class="section-title preset-heading"><h2>おすすめの組み合わせ</h2><span>自分に合わせて編集できます</span></div><div id="built-in-presets" class="preset-grid"></div></section>
+      <section id="presets-view" hidden aria-labelledby="presets-title"><div class="intro"><div><h1 id="presets-title">プリセット</h1></div><button id="new-preset" class="pause-button">＋ 新規作成</button></div><div class="section-title"><h2>保存したプリセット</h2><span>この端末に保存</span></div><div id="saved-presets" class="preset-grid"></div><div class="section-title preset-heading"><h2>おすすめの組み合わせ</h2><span>自分に合わせて編集できます</span></div><div id="built-in-presets" class="preset-grid"></div></section>
     </main>
 
   </div>
-  <dialog id="modal"><form id="modal-form"><div class="modal-header"><div><p class="eyebrow" id="modal-eyebrow">SWITCH TIME</p><h2 id="modal-title"></h2></div><button type="button" class="icon-button" id="modal-close" aria-label="閉じる">×</button></div><div id="modal-body"></div><div id="modal-actions" class="modal-actions"></div></form></dialog>
+  <dialog id="modal"><form id="modal-form"><div class="modal-header"><div><h2 id="modal-title"></h2></div><button type="button" class="icon-button" id="modal-close" aria-label="閉じる">×</button></div><div id="modal-body"></div><div id="modal-actions" class="modal-actions"></div></form></dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script type="module" src="./app.mjs"></script>
 </body>

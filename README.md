@@ -77,7 +77,7 @@ node --test tests/*.test.mjs
 python -m http.server 8080
 ```
 
-`http://localhost:8080` を開きます。PWAにはHTTPSまたはlocalhostが必要です。フォントはオンライン時にGoogle Fontsから取得し、オフラインでは端末の標準フォントを使用します。
+`http://localhost:8080` を開きます。PWAにはHTTPSまたはlocalhostが必要です。数字・英字用の Manrope を同梱しています（[SIL Open Font License 1.1](OFL.txt)）。日本語には端末の標準フォントを使用します。
 
 更新時は `sw.js` の `CACHE` 名を変更してください。新しいバージョンは、開いているアプリの画面を全て閉じた後の再起動で適用されます。
 
